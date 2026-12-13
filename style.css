@@ -288,3 +288,36 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-event
 .tpanel { background: var(--tile); border-radius: 28px; padding: clamp(1.6rem, 5vw, 2.6rem); text-align: center; animation: rise .5s var(--ease) both; }
 .tpanel .tname { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; letter-spacing: -.04em; color: var(--text); margin: 0 0 .6rem; }
 .tpanel p { color: var(--muted); font-size: clamp(1.05rem, 2.5vw, 1.25rem); max-width: 36rem; margin: 0 auto; line-height: 1.5; }
+
+/* ---------- phone frames with real gameplay ---------- */
+.phone { margin: clamp(2.5rem, 6vw, 4rem) auto 0; width: min(74vw, 330px); perspective: 1400px; }
+.phone-body {
+  position: relative; aspect-ratio: var(--ar); border-radius: 13% / 6%; padding: 3.4%;
+  background: linear-gradient(145deg, #3a3d3c 0%, #121413 35%, #0b0c0b 65%, #2c2f2e 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .12), 0 40px 90px -30px rgba(0, 0, 0, .95), 0 0 0 1px #000;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform .1s linear; will-change: transform;
+}
+.phone-screen { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10.5% / 4.9%; background: #000; }
+.phone-island { position: absolute; top: 5.2%; left: 50%; width: 27%; height: 2.6%; transform: translateX(-50%); border-radius: 99px; background: #000; }
+.phone::after { content: ""; display: block; height: 40px; margin: -10px 12% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(63, 181, 105, .25), transparent); filter: blur(10px); }
+.vidsec { padding-top: clamp(4rem, 10vw, 6.5rem); text-align: center; }
+
+/* ---------- screenshot strip ---------- */
+.shotsec { padding: clamp(4rem, 10vw, 6.5rem) 0 0; }
+.shots { list-style: none; margin: 0; padding: .5rem max(1.25rem, calc((100vw - 1120px) / 2)) 1.5rem; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.shots::-webkit-scrollbar { display: none; }
+.shots li { flex: none; width: clamp(200px, 56vw, 260px); scroll-snap-align: center; }
+.shots img { width: 100%; border-radius: 22px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 24px 50px -24px rgba(0, 0, 0, .9); }
+.shots:focus-visible { outline-offset: -3px; }
+
+/* ---------- Deuce Deuce: the pinned story ---------- */
+.story { position: relative; }
+.js .story { height: 320vh; }
+.story-pin { display: grid; place-items: center; gap: 1rem; padding: 3rem 0; }
+.js .story-pin { position: sticky; top: 56px; height: calc(100vh - 56px); height: calc(100svh - 56px); padding: 0; grid-template-rows: 1fr auto; align-content: center; }
+.story-art { width: min(92vw, 640px); aspect-ratio: 10 / 7; }
+.story-lines { position: relative; text-align: center; min-height: 1.2em; font-size: clamp(2.6rem, 11vw, 6rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.05; margin-bottom: 8vh; }
+.story-lines .sl { margin: 0; }
+.js .story-lines .sl { position: absolute; left: 50%; top: 0; width: 100vw; transform: translate(-50%, 24px); opacity: 0; transition: opacity .5s var(--ease), transform .6s var(--ease); }
+.js .story-lines .sl.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .js .story { height: auto; } .js .story-pin { position: static; height: auto; padding: 3rem 0; } .js .story-lines .sl { position: static; opacity: 1; transform: none; width: auto; } }

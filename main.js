@@ -78,7 +78,7 @@
    Chuchazo: face-down tiles you mix by scrolling, solid against each other, still when you stop. */
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var spreads = [].slice.call(document.querySelectorAll('[data-spread]'));
+  var spreads = [].slice.call(document.querySelectorAll('[data-spread]:not([data-story-spread])'));
   var shuffles = [].slice.call(document.querySelectorAll('[data-shuffle]'));
   if (reduce || (!spreads.length && !shuffles.length)) return;
   var vh = window.innerHeight;
@@ -225,4 +225,48 @@
       });
     });
   });
+})();
+
+/* Phones: the clip loads when it comes near the screen, plays while it's on screen, and the phone tilts as you scroll.
+   Deuce Deuce story: the section holds still while you scroll through it; the cards fan out and the lines land one by one. */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var vids = [].slice.call(document.querySelectorAll('video[data-src]'));
+  if ('IntersectionObserver' in window) {
+    var vio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) {
+          if (!v.src) { v.src = v.dataset.src; }
+          if (reduce) { v.controls = true; return; }
+          var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+        } else v.pause();
+      });
+    }, { rootMargin: '200px 0px' });
+    vids.forEach(function (v) { vio.observe(v); });
+  } else vids.forEach(function (v) { v.src = v.dataset.src; v.controls = true; });
+
+  var tilts = [].slice.call(document.querySelectorAll('[data-tilt] .phone-body'));
+  var story = document.querySelector('[data-story]');
+  var sSpread = story && story.querySelector('[data-story-spread]');
+  var lines = story ? [].slice.call(story.querySelectorAll('.sl')) : [];
+  if (reduce) { lines.forEach(function (l) { l.classList.add('on'); }); return; }
+  var ticking = false;
+  function update() {
+    ticking = false; var vh = window.innerHeight;
+    tilts.forEach(function (b) {
+      var r = b.getBoundingClientRect(), c = (r.top + r.height / 2 - vh / 2) / vh;   // -0.5 above centre … 0.5 below
+      c = Math.max(-1, Math.min(1, c));
+      b.style.setProperty('--rx', (c * 14).toFixed(2) + 'deg'); b.style.setProperty('--ry', (c * -8).toFixed(2) + 'deg');
+    });
+    if (story) {
+      var sr = story.getBoundingClientRect(), span = sr.height - vh, q = Math.max(0, Math.min(1, -sr.top / Math.max(1, span)));
+      var s = Math.max(0, Math.min(1, (q - 0.05) / 0.6)); s = s * s * (3 - 2 * s);
+      if (sSpread) sSpread.style.setProperty('--s', s.toFixed(3));
+      var idx = q < 0.08 ? -1 : q < 0.38 ? 0 : q < 0.68 ? 1 : 2;
+      lines.forEach(function (l, i) { l.classList.toggle('on', i === idx); });
+    }
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('resize', update); update();
 })();
