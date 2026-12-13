@@ -75,7 +75,7 @@
 })();
 
 /* Deuce Deuce: the splash cards start in one pile and fan out as the spread scrolls into view.
-   Chuchazo: face-down tiles shuffle around the table as you scroll, and only then. */
+   Chuchazo: face-down tiles you mix by scrolling, solid against each other, still when you stop. */
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var spreads = [].slice.call(document.querySelectorAll('[data-spread]'));
@@ -92,33 +92,94 @@
     });
   }
 
+  /* The tiles are solid: 2D rigid boxes on a table 100 units wide and 70 deep. Scrolling stirs them in a swirl the
+     way hands mix tiles; they push off each other (no tile ever passes through another), turn when they're hit
+     off-centre, and friction brings them to rest as soon as the scrolling stops. */
+  var TW = 15, TH = 7.5;
+  function corners(t) {
+    var c = Math.cos(t.a), s = Math.sin(t.a), hx = t.hw, hy = t.hh;
+    return [[t.x + c * hx - s * hy, t.y + s * hx + c * hy], [t.x - c * hx - s * hy, t.y - s * hx + c * hy],
+            [t.x - c * hx + s * hy, t.y - s * hx - c * hy], [t.x + c * hx + s * hy, t.y + s * hx - c * hy]];
+  }
+  function axes(t) { var c = Math.cos(t.a), s = Math.sin(t.a); return [[c, s], [-s, c]]; }
+  function proj(cs, ax) { var mn = 1e9, mx = -1e9; for (var i = 0; i < 4; i++) { var d = cs[i][0] * ax[0] + cs[i][1] * ax[1]; if (d < mn) mn = d; if (d > mx) mx = d; } return [mn, mx]; }
+  function inside(pt, t) { var dx = pt[0] - t.x, dy = pt[1] - t.y, c = Math.cos(t.a), s = Math.sin(t.a); return Math.abs(dx * c + dy * s) <= t.hw && Math.abs(-dx * s + dy * c) <= t.hh; }
+  function collide(A, B) {
+    var dx = B.x - A.x, dy = B.y - A.y; if (dx * dx + dy * dy > 300) return;
+    var ca = corners(A), cb = corners(B), best = 1e9, n = null, ax = axes(A).concat(axes(B));
+    for (var i = 0; i < 4; i++) {
+      var pa = proj(ca, ax[i]), pb = proj(cb, ax[i]), o = Math.min(pa[1], pb[1]) - Math.max(pa[0], pb[0]);
+      if (o <= 0) return;
+      if (o < best) { best = o; n = ax[i]; }
+    }
+    if (n[0] * dx + n[1] * dy < 0) n = [-n[0], -n[1]];
+    // contact point: corners of one tile inside the other
+    var pts = [], k; for (k = 0; k < 4; k++) { if (inside(ca[k], B)) pts.push(ca[k]); if (inside(cb[k], A)) pts.push(cb[k]); }
+    var px = (A.x + B.x) / 2, py = (A.y + B.y) / 2;
+    if (pts.length) { px = 0; py = 0; pts.forEach(function (p) { px += p[0]; py += p[1]; }); px /= pts.length; py /= pts.length; }
+    // push apart
+    A.x -= n[0] * best / 2; A.y -= n[1] * best / 2; B.x += n[0] * best / 2; B.y += n[1] * best / 2;
+    // impulse along the normal, with spin from where they touched
+    var rax = px - A.x, ray = py - A.y, rbx = px - B.x, rby = py - B.y;
+    var vax = A.vx - A.w * ray, vay = A.vy + A.w * rax, vbx = B.vx - B.w * rby, vby = B.vy + B.w * rbx;
+    var vn = (vbx - vax) * n[0] + (vby - vay) * n[1]; if (vn > 0) return;
+    var ra = rax * n[1] - ray * n[0], rb = rbx * n[1] - rby * n[0], I = 1 / 30;
+    var j = -(1 + 0.25) * vn / (2 + ra * ra * I + rb * rb * I);
+    A.vx -= j * n[0]; A.vy -= j * n[1]; B.vx += j * n[0]; B.vy += j * n[1];
+    A.w -= ra * j * I; B.w += rb * j * I;
+  }
   var piles = shuffles.map(function (el) {
-    return { el: el, visible: false, tiles: [].slice.call(el.children).map(function (t) {
-      return { el: t, R: +t.dataset.r, w: +t.dataset.w, p: +t.dataset.p, th: +t.dataset.t, om: +t.dataset.o };
-    }) };
+    var tiles = [].slice.call(el.children).map(function (t) {
+      var v = t.classList.contains('v'), a0 = (+t.dataset.t) * Math.PI / 180;
+      return { el: t, x: parseFloat(t.style.left), y: parseFloat(t.style.top) * 0.7, a: a0 + (v ? Math.PI / 2 : 0), hw: TW / 2, hh: TH / 2,
+               vx: 0, vy: 0, w: 0, sw: +t.dataset.w };
+    });
+    tiles.forEach(function (t) { t.el.classList.remove('v'); });
+    var pile = { el: el, visible: false, tiles: tiles };
+    for (var it = 0; it < 120; it++) step(pile, 0, true);    // settle the starting layout so nothing overlaps
+    draw(pile);
+    return pile;
   });
+  function step(p, stir, quiet) {
+    var T = p.tiles, i, j;
+    T.forEach(function (t) {
+      if (stir) {                                            // the swirl: around the middle of the table, each tile a bit differently
+        var dx = t.x - 50, dy = t.y - 35, r = Math.sqrt(dx * dx + dy * dy) + 4;
+        t.vx += (-dy / r) * stir * (0.8 + 0.4 * t.sw) - dx * 0.002 * Math.abs(stir);
+        t.vy += (dx / r) * stir * (0.8 + 0.4 * t.sw) - dy * 0.002 * Math.abs(stir);
+        t.w += stir * 0.004 * t.sw;
+      }
+      if (!quiet) { t.x += t.vx; t.y += t.vy; t.a += t.w; }
+      t.vx *= 0.86; t.vy *= 0.86; t.w *= 0.84;                // felt: plenty of friction
+      if (Math.abs(t.vx) < 0.002) t.vx = 0; if (Math.abs(t.vy) < 0.002) t.vy = 0; if (Math.abs(t.w) < 0.0005) t.w = 0;
+    });
+    for (var pass = 0; pass < 3; pass++) for (i = 0; i < T.length; i++) for (j = i + 1; j < T.length; j++) collide(T[i], T[j]);
+    T.forEach(function (t) {                                 // the table's edge: an oval they bump against
+      var ex = (t.x - 50) / 42, ey = (t.y - 35) / 27, d = Math.sqrt(ex * ex + ey * ey);
+      if (d > 1) { t.x = 50 + (t.x - 50) / d; t.y = 35 + (t.y - 35) / d; t.vx *= -0.3; t.vy *= -0.3; }
+    });
+  }
+  function draw(p) {
+    p.tiles.forEach(function (t) {
+      t.el.style.left = t.x.toFixed(2) + '%'; t.el.style.top = (t.y / 0.7).toFixed(2) + '%';
+      t.el.style.transform = 'translate(-50%,-50%) rotate(' + (t.a * 180 / Math.PI).toFixed(2) + 'deg)';
+    });
+  }
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { piles.forEach(function (p) { if (p.el === e.target) p.visible = e.isIntersecting; }); }); });
     piles.forEach(function (p) { io.observe(p.el); });
   } else piles.forEach(function (p) { p.visible = true; });
 
-  // the tiles only move while you scroll: their shuffle is tied to the scroll position, eased so they glide to a stop
-  var K = 0.006, phase = window.scrollY * K;
+  var lastY = window.scrollY;
   function frame() {
     updateSpreads();
-    var target = window.scrollY * K;
-    phase += (target - phase) * 0.12;
-    if (Math.abs(target - phase) < 0.0005) phase = target;
+    var y = window.scrollY, dy = y - lastY; lastY = y;
+    var stir = Math.max(-1.2, Math.min(1.2, dy * 0.045));
     piles.forEach(function (p) {
-      if (!p.visible || p.drawn === phase) return;
-      p.drawn = phase;
-      p.tiles.forEach(function (t) {
-        var a = t.p + phase * t.w, R = t.R * (0.82 + 0.18 * Math.sin(phase * 0.7 + t.p * 3));
-        var x = 50 + R * 40 * Math.cos(a), yy = 50 + R * 33 * Math.sin(a);
-        t.el.style.left = x.toFixed(2) + '%'; t.el.style.top = yy.toFixed(2) + '%';
-        t.el.style.transform = 'translate(-50%,-50%) rotate(' + (t.th + phase * t.om).toFixed(1) + 'deg)';
-        t.el.style.zIndex = Math.round(yy * 10);
-      });
+      if (!p.visible) return;
+      var moving = stir !== 0 || p.tiles.some(function (t) { return t.vx || t.vy || t.w; });
+      if (!moving) return;
+      step(p, stir); draw(p);
     });
     requestAnimationFrame(frame);
   }
