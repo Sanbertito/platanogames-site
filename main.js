@@ -137,17 +137,18 @@
     var tiles = [].slice.call(el.children).filter(function (t) { return t.classList.contains('tile'); }).map(function (t) {
       var v = t.classList.contains('v'), a0 = (+t.dataset.t) * Math.PI / 180;
       return { el: t, x: parseFloat(t.style.left), y: parseFloat(t.style.top) * 0.7, a: a0 + (v ? Math.PI / 2 : 0), hw: TW / 2, hh: TH / 2,
-               vx: 0, vy: 0, w: 0, sw: +t.dataset.w, sc: BIG, home: null, slot: null };
+               vx: 0, vy: 0, w: 0, sw: +t.dataset.w, sc: BIG, home: null, slot: null, flip: 0, seat: 0,
+               face: t.querySelector('.face') || document.createElement('b') };
     });
     tiles.forEach(function (t) { t.el.classList.remove('v'); });
     // seats in the two hands (0 = far side, 1 = near side): the played tiles first, then everyone else in turn
     var seats = [[], []], order = PLAY.map(function (p) { return { t: tiles[p.i], who: p.who }; }), w = 0;
     tiles.forEach(function (t, i) { if (i >= PLAY.length) { order.push({ t: t, who: w }); w = 1 - w; } });
-    order.forEach(function (o) { seats[o.who].push(o.t); });
+    order.forEach(function (o, n) { seats[o.who].push(o.t); o.t.seat = n; });
     seats.forEach(function (row, who) {
       row.forEach(function (t, k) { t.home = { x: 50 + (k - (row.length - 1) / 2) * 6.4, y: who ? 61 : 9, a: Math.PI / 2, sc: HAND }; });
     });
-    var pile = { el: el, visible: false, tiles: tiles, phase: 0, played: 0 };
+    var pile = { el: el, visible: false, tiles: tiles, phase: 0, still: false };
     for (var it = 0; it < 150; it++) step(pile, 0, true);    // settle the starting layout so nothing overlaps
     draw(pile);
     return pile;
@@ -177,21 +178,53 @@
       if (d > 1) { t.x = 50 + (t.x - 50) / d; t.y = 35 + (t.y - 35) / d; t.vx *= -0.3; t.vy *= -0.3; }
     });
   }
-  function setPhase(p, phase, played) {
-    if (phase === p.phase && played === p.played) return;
-    p.phase = phase; p.played = played;
-    var inLine = {}; for (var k = 0; k < played; k++) inLine[PLAY[k].i] = PLAY[k];
-    p.tiles.forEach(function (t, i) {
-      if (!phase) { t.slot = null; t.el.classList.remove('up'); return; }
-      var pl = inLine[i];
-      if (pl) { t.slot = { x: pl.x, y: 35, a: pl.a, sc: LINE, exact: true }; t.el.classList.add('up'); }
-      else { t.slot = t.home; t.el.classList.remove('up'); }
+  // dealing and playing are on rails, not physics: each tile's pose is worked out from how far you've scrolled,
+  // eased, and the drawn tile glides after it, so the line comes together smoothly however the scroll arrives
+  function ease(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * x * (x * (x * 6 - 15) + 10); }
+  function near2(a, b, period) { return b + period * Math.round((a - b) / period); }   // b's angle turned to sit nearest a
+  function setPhase(p, phase) {
+    if (phase === p.phase) return;
+    p.phase = phase;
+    p.tiles.forEach(function (t) {
+      t.vx = t.vy = t.w = 0;
+      if (phase) {                                          // remember where each tile lay when the deal began
+        t.from = { x: t.x, y: t.y, a: t.a, sc: t.sc };
+        t.homeA = near2(t.a, t.home.a, Math.PI);
+        t.slot = t.home; t.flip = 0;
+      } else { t.slot = null; t.flip = 0; t.face.style.opacity = 0; }
     });
+  }
+  function rails(p, q, dt) {
+    var k = 1 - Math.exp(-dt * 7);                          // how far the drawn tile closes on its target this frame
+    var deal = (q - 0.38) / 0.14, inLine = {};
+    PLAY.forEach(function (pl, n) { inLine[pl.i] = { pl: pl, n: n }; });
+    var still = true;
+    p.tiles.forEach(function (t, i) {
+      var d = ease(deal * 1.6 - t.seat * 0.6 / 14);           // dealt one after another
+      var tx = t.from.x + (t.home.x - t.from.x) * d, ty = t.from.y + (t.home.y - t.from.y) * d;
+      var ta = t.from.a + (t.homeA - t.from.a) * d, ts = t.from.sc + (HAND - t.from.sc) * d, f = 0;
+      var L = inLine[i];
+      if (L) {
+        var raw = (q - 0.5 - L.n * 0.075) / 0.13, e = ease(raw);   // each tile has a long stretch, overlapping the next
+        var la = near2(t.homeA, L.pl.a, 2 * Math.PI);
+        tx += (L.pl.x - tx) * e; ty += (35 - ty) * e; ta += (la - ta) * e; ts += (LINE - ts) * e;
+        ts *= 1 + 0.12 * Math.sin(Math.PI * e);              // lifted a touch on the way over, set down gently
+        f = e;
+      }
+      t.x += (tx - t.x) * k; t.y += (ty - t.y) * k; t.a += (ta - t.a) * k; t.sc += (ts - t.sc) * k; t.flip += (f - t.flip) * k;
+      if (Math.abs(tx - t.x) + Math.abs(ty - t.y) + Math.abs(ta - t.a) + Math.abs(ts - t.sc) + Math.abs(f - t.flip) > 0.002) still = false;
+    });
+    return still;
   }
   function draw(p) {
     p.tiles.forEach(function (t) {
       t.el.style.left = t.x.toFixed(2) + '%'; t.el.style.top = (t.y / 0.7).toFixed(2) + '%';
-      t.el.style.transform = 'translate(-50%,-50%) rotate(' + (t.a * 180 / Math.PI).toFixed(2) + 'deg) scale(' + t.sc.toFixed(3) + ')';
+      var w = 1;
+      if (t.flip > 0.001) {                                   // turned over about its long side: narrows to an edge, face comes round
+        w = Math.max(0.04, Math.abs(Math.cos(Math.PI * t.flip)));
+        t.face.style.opacity = t.flip > 0.5 ? 1 : 0;
+      } else if (t.face.style.opacity !== '0') t.face.style.opacity = 0;
+      t.el.style.transform = 'translate(-50%,-50%) rotate(' + (t.a * 180 / Math.PI).toFixed(2) + 'deg) scale(' + (t.sc * w).toFixed(3) + ',' + t.sc.toFixed(3) + ')';
     });
   }
   if ('IntersectionObserver' in window) {
@@ -199,17 +232,21 @@
     piles.forEach(function (p) { io.observe(p.el); });
   } else piles.forEach(function (p) { p.visible = true; });
 
-  var lastY = window.scrollY;
-  function frame() {
+  var lastY = window.scrollY, lastT = 0, lastQ = {};
+  function frame(now) {
     updateSpreads();
-    var y = window.scrollY, dy = y - lastY; lastY = y;
-    piles.forEach(function (p) {
+    var y = window.scrollY, dy = y - lastY, dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60; lastY = y; lastT = now;
+    piles.forEach(function (p, n) {
       if (!p.visible) return;
       var r = p.el.getBoundingClientRect(), q = (vh - (r.top + r.height / 2)) / vh;   // 0 as it comes up from the bottom, 1 at the top
-      var phase = q < 0.45 ? 0 : 1, played = phase ? Math.max(0, Math.min(PLAY.length, Math.floor((q - 0.55) / 0.055) + 1)) : 0;
-      setPhase(p, phase, played);
-      var stir = phase ? 0 : Math.max(-1.2, Math.min(1.2, dy * 0.045));
-      var moving = stir !== 0 || p.tiles.some(function (t) { return t.vx || t.vy || t.w || t.slot || Math.abs(t.sc - BIG) > 0.001; });
+      setPhase(p, q < 0.38 ? 0 : 1);
+      if (p.phase) {
+        if (q !== lastQ[n]) p.still = false; lastQ[n] = q;
+        if (p.still) return;
+        p.still = rails(p, q, dt); draw(p); return;
+      }
+      var stir = Math.max(-1.2, Math.min(1.2, dy * 0.045));
+      var moving = stir !== 0 || p.tiles.some(function (t) { return t.vx || t.vy || t.w || Math.abs(t.sc - BIG) > 0.001; });
       if (!moving) return;
       step(p, stir); draw(p);
     });
