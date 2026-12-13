@@ -262,3 +262,29 @@ a.stage:hover { transform: translateY(-8px) scale(1.012); }
 }
 .shuffle .tile.v { width: 7.5cqw; height: 15cqw; }
 .shuffle .tile:not(.v) { width: 15cqw; height: 7.5cqw; }
+
+/* ---------- cinematic finish: film grain over everything, a light sweep over the plantains ---------- */
+body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none; background: url("/img/grain.png") repeat; background-size: 180px; opacity: .07; mix-blend-mode: overlay; }
+.hero-stage .sheen {
+  position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask: url("/img/plantains.webp") center / 100% 100% no-repeat; mask: url("/img/plantains.webp") center / 100% 100% no-repeat;
+  background: linear-gradient(105deg, transparent 38%, rgba(220, 255, 230, .55) 48%, rgba(255, 255, 255, .85) 50%, rgba(220, 255, 230, .55) 52%, transparent 62%) no-repeat;
+  background-size: 260% 100%; background-position: 140% 0; mix-blend-mode: screen; opacity: .9;
+  animation: sheen 2.4s 1.5s cubic-bezier(.45, .05, .25, 1) both;
+}
+@keyframes sheen { from { background-position: 140% 0; } to { background-position: -40% 0; } }
+.hero-stage:hover .sheen { animation: sheen 1.8s cubic-bezier(.45, .05, .25, 1) both; }
+@media (prefers-reduced-motion: reduce) { .hero-stage .sheen { display: none; } }
+
+/* ---------- Chuchazo: pick your table ---------- */
+.tables { padding-top: clamp(4rem, 10vw, 6.5rem); }
+.tabs { max-width: 860px; margin: 0 auto; }
+.tablist { display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; margin-bottom: 1.4rem; }
+.tablist button { display: inline-flex; align-items: center; gap: .5rem; min-height: 46px; padding: .6rem 1.1rem; border-radius: 999px; background: #151816; border: 1px solid #2b302d; color: #d6d9d5; font: 600 1rem/1 var(--font); letter-spacing: -.01em; cursor: pointer; transition: background-color .2s, border-color .2s, color .2s, transform .2s var(--ease); }
+.tablist button span { font-size: 1.15rem; }
+.tablist button:hover { border-color: #3d4541; color: #fff; }
+.tablist button[aria-selected="true"] { background: rgba(63, 181, 105, .16); border-color: var(--green); color: #fff; }
+.tablist button:active { transform: scale(.97); }
+.tpanel { background: var(--tile); border-radius: 28px; padding: clamp(1.6rem, 5vw, 2.6rem); text-align: center; animation: rise .5s var(--ease) both; }
+.tpanel .tname { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; letter-spacing: -.04em; color: var(--text); margin: 0 0 .6rem; }
+.tpanel p { color: var(--muted); font-size: clamp(1.05rem, 2.5vw, 1.25rem); max-width: 36rem; margin: 0 auto; line-height: 1.5; }
