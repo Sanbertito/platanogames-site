@@ -106,7 +106,7 @@
   function inside(pt, t) { var dx = pt[0] - t.x, dy = pt[1] - t.y, c = Math.cos(t.a), s = Math.sin(t.a); return Math.abs(dx * c + dy * s) <= t.hw && Math.abs(-dx * s + dy * c) <= t.hh; }
   function near(t) { return t.slot && Math.abs(t.slot.x - t.x) + Math.abs(t.slot.y - t.y) < 9; }
   function collide(A, B) {
-    if (near(A) && near(B)) return;                        // settling into their places in a hand, side by side
+    if (A.gone || B.gone || (near(A) && near(B))) return;   // leaving the table, or settling into the line of play
     var dx = B.x - A.x, dy = B.y - A.y; if (dx * dx + dy * dy > 300) return;
     var ca = corners(A), cb = corners(B), best = 1e9, n = null, ax = axes(A).concat(axes(B));
     for (var i = 0; i < 4; i++) {
@@ -137,9 +137,10 @@
                vx: 0, vy: 0, w: 0, sw: +t.dataset.w };
     });
     tiles.forEach(function (t) { t.el.classList.remove('v'); });
-    var pile = { el: el, visible: false, tiles: tiles, dealt: false, slots: [] };
-    for (var h = 0; h < 2; h++) for (var k = 0; k < 7; k++) pile.slots.push({ x: 50 + (k - 3) * 10.2, y: h ? 57 : 13, a: Math.PI / 2 });
-    pile.slots.push({ x: 41, y: 35, a: 0 }, { x: 59, y: 35, a: 0 });
+    var pile = { el: el, visible: false, tiles: tiles, dealt: false, timers: [],
+      // the line of play (tile index -> place); the order they're played: the double six, then right, left, right, left
+      slots: [{ i: 0, x: 50, y: 35, a: Math.PI / 2 }, { i: 1, x: 61.25, y: 35, a: 0 }, { i: 2, x: 38.75, y: 35, a: 0 },
+              { i: 3, x: 76.25, y: 35, a: 0 }, { i: 4, x: 23.75, y: 35, a: 0 }] };
     for (var it = 0; it < 120; it++) step(pile, 0, true);    // settle the starting layout so nothing overlaps
     draw(pile);
     return pile;
@@ -154,8 +155,8 @@
         t.w += stir * 0.004 * t.sw;
       }
       if (p.dealt && t.slot) {                               // dealing: each tile slides to its place in a hand
-        var da = t.slot.a - t.a; da = Math.atan2(Math.sin(da), Math.cos(da)); if (da > Math.PI / 2) da -= Math.PI; if (da < -Math.PI / 2) da += Math.PI;
-        t.vx += (t.slot.x - t.x) * 0.025; t.vy += (t.slot.y - t.y) * 0.025; t.w += da * 0.05;
+        var da = t.slot.a - t.a; da = Math.atan2(Math.sin(da), Math.cos(da));   // face up: the pips must read the right way round
+        t.vx += (t.slot.x - t.x) * 0.03; t.vy += (t.slot.y - t.y) * 0.03; t.w += da * 0.06;
       }
       if (!quiet) { t.x += t.vx; t.y += t.vy; t.a += t.w; }
       t.vx *= 0.86; t.vy *= 0.86; t.w *= 0.84;                // felt: plenty of friction
@@ -164,15 +165,31 @@
     for (var pass = 0; pass < 3; pass++) for (i = 0; i < T.length; i++) for (j = i + 1; j < T.length; j++) collide(T[i], T[j]);
     T.forEach(function (t) {                                 // the table's edge: an oval they bump against
       var ex = (t.x - 50) / 42, ey = (t.y - 35) / 27, d = Math.sqrt(ex * ex + ey * ey);
-      if (d > 1 && !p.dealt) { t.x = 50 + (t.x - 50) / d; t.y = 35 + (t.y - 35) / d; t.vx *= -0.3; t.vy *= -0.3; }
+      if (d > 1 && !p.dealt && !t.gone) { t.x = 50 + (t.x - 50) / d; t.y = 35 + (t.y - 35) / d; t.vx *= -0.3; t.vy *= -0.3; }
     });
   }
-  function deal(p) {                                       // nearest free place first, so tiles don't cross the table
-    p.dealt = true; var free = p.slots.slice();
-    p.tiles.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (t) {
-      var bi = 0, bd = 1e9; free.forEach(function (sl, i) { var d = (sl.x - t.x) * (sl.x - t.x) + (sl.y - t.y) * (sl.y - t.y); if (d < bd) { bd = d; bi = i; } });
-      t.slot = free.splice(bi, 1)[0];
+  function deal(p) {                                       // play the hand: one tile at a time, the last one slammed down
+    p.dealt = true; p.timers.forEach(clearTimeout); p.timers = [];
+    p.tiles.forEach(function (t, i) {
+      if (i < p.slots.length) return;
+      t.gone = true; t.el.classList.add('gone');             // everything else leaves the table
+      t.vx += (t.x - 50) * 0.04; t.vy += (t.y < 35 ? -1 : 1) * 0.9;
     });
+    p.slots.forEach(function (sl, k) {
+      p.timers.push(setTimeout(function () {
+        var t = p.tiles[sl.i]; t.slot = sl; t.el.classList.add('up');
+        if (k === p.slots.length - 1) p.timers.push(setTimeout(function () { t.el.classList.add('slam'); p.el.classList.add('slammed'); }, 380));
+      }, 250 + k * 420));
+    });
+  }
+  function undeal(p) {
+    p.dealt = false; p.timers.forEach(clearTimeout); p.timers = []; p.el.classList.remove('slammed');
+    p.tiles.forEach(function (t) {
+      t.slot = null;
+      if (t.gone) { t.gone = false; t.x = 50 + (Math.random() - 0.5) * 40; t.y = 35 + (Math.random() - 0.5) * 20; t.vx = t.vy = 0; }
+      t.el.classList.remove('up', 'gone', 'slam');
+    });
+    for (var it = 0; it < 60; it++) step(p, 0, true);
   }
   function draw(p) {
     p.tiles.forEach(function (t) {
@@ -194,7 +211,7 @@
       if (!p.visible) return;
       var r = p.el.getBoundingClientRect(), mid = r.top + r.height / 2;
       if (!p.dealt && mid < vh * 0.42) { deal(p); }
-      else if (p.dealt && mid > vh * 0.58) { p.dealt = false; p.tiles.forEach(function (t) { t.slot = null; }); }
+      else if (p.dealt && mid > vh * 0.58) { undeal(p); }
       if (p.dealt) stir = 0;
       var moving = stir !== 0 || p.dealt || p.tiles.some(function (t) { return t.vx || t.vy || t.w; });
       if (!moving) return;
