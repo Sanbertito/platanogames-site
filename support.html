@@ -27,7 +27,7 @@
 <link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css?v=7f1b8b5d">
 <script>document.documentElement.classList.add('js')</script>
-<script src="/main.js?v=7f1b8b5d" defer></script>
+<script src="/main.js?v=0c7a639f" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -44,7 +44,7 @@
       <h1>Support</h1>
       <p>Something broke, something’s confusing, or you’ve got an idea? Escríbeme. You’ll hear back from the person who made the game.</p>
     </div>
-    <form class="sform reveal" id="supportForm" novalidate>
+    <form class="sform reveal" id="supportForm" action="https://formspree.io/f/mkjbrnzb" method="POST" novalidate>
       <fieldset class="chips">
         <legend>Which game?</legend>
         <label><input type="radio" name="game" value="Deuce Deuce" checked><span>Deuce Deuce</span></label>
@@ -69,7 +69,7 @@
       <div class="field"><label for="f-msg">Tell me what happened</label><textarea id="f-msg" name="message" rows="6" required placeholder="What you were doing, what you expected, and what the game did instead." aria-describedby="e-msg"></textarea><p class="ferr" id="e-msg" aria-live="polite"></p></div>
       <div class="fsend">
         <button class="btn btn-primary" type="submit">Send it</button>
-        <p class="fnote">Opens your mail app with everything filled in. Add a screenshot there if you have one, then hit send.</p>
+        <p class="fnote">Comes straight to my inbox. Got a screenshot? Email it to support@platanogames.com.</p>
       </div>
       <div class="fdone" id="formDone" tabindex="-1" hidden>
         <p class="fdone-h">¡Gracias! Your mail app should be open now.</p>

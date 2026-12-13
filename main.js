@@ -28,11 +28,14 @@
   }, { passive: true });
 })();
 
-/* Support form: no server behind this site, so it writes the email for the visitor and opens their mail app. */
+/* Support form: sends through Formspree, which emails it to support@platanogames.com. If that fails, it falls back to opening the visitor's mail app. */
 (function () {
   var form = document.getElementById('supportForm');
   if (!form) return;
   var TO = 'support@platanogames.com';
+  var ENDPOINT = 'https://formspree.io/f/mkjbrnzb';
+  var sendBtn = form.querySelector('button[type=submit]');
+  var doneH = done.querySelector('.fdone-h'), doneP = done.querySelector('.fdone-h + p');
   var done = document.getElementById('formDone');
   var last = '';
   function val(n) { var el = form.elements[n]; return el ? (el.value || '').trim() : ''; }
@@ -65,8 +68,29 @@
     ];
     last = lines.join('\n');
     var subject = '[' + game + '] ' + topic + ': ' + val('message').replace(/\s+/g, ' ').slice(0, 50);
-    window.location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(last);
-    done.hidden = false; done.focus();
+    function openMail() {
+      window.location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(last);
+      doneH.textContent = '¡Gracias! Your mail app should be open now.';
+      done.hidden = false; done.focus();
+    }
+    if (!window.fetch) { openMail(); return; }
+    sendBtn.disabled = true; sendBtn.textContent = 'Sending…';
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        _subject: subject, email: val('email'), name: val('name'), game: game, topic: topic,
+        phone: val('device'), app_version: val('version'), message: val('message')
+      })
+    }).then(function (r) {
+      if (!r.ok) throw new Error('send failed');
+      form.reset();
+      doneH.textContent = '¡Gracias! Your message is on its way to me.';
+      if (doneP) doneP.hidden = true;
+      done.hidden = false; done.focus();
+    }).catch(openMail).then(function () {
+      sendBtn.disabled = false; sendBtn.textContent = 'Send it';
+    });
   });
   document.getElementById('copyMsg').addEventListener('click', function () {
     var b = this;
