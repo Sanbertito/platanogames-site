@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://platanogames.com/</loc></url>
-  <url><loc>https://platanogames.com/deuce-deuce/</loc></url>
-  <url><loc>https://platanogames.com/chuchazo/</loc></url>
-  <url><loc>https://platanogames.com/kyklos/</loc></url>
-  <url><loc>https://platanogames.com/support.html</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://platanogames.com/</loc><xhtml:link rel="alternate" hreflang="en" href="https://platanogames.com/"/><xhtml:link rel="alternate" hreflang="es" href="https://platanogames.com/es/"/></url>
+  <url><loc>https://platanogames.com/es/</loc><xhtml:link rel="alternate" hreflang="en" href="https://platanogames.com/"/><xhtml:link rel="alternate" hreflang="es" href="https://platanogames.com/es/"/></url>
+  <url><loc>https://platanogames.com/deuce-deuce/</loc><xhtml:link rel="alternate" hreflang="en" href="https://platanogames.com/deuce-deuce/"/><xhtml:link rel="alternate" hreflang="es" href="https://platanogames.com/es/deuce-deuce/"/></url>
+  <url><loc>https://platanogames.com/es/deuce-deuce/</loc><xhtml:link rel="alternate" hreflang="en" href="https://platanogames.com/deuce-deuce/"/><xhtml:link rel="alternate" hreflang="es" href="https://platanogames.com/es/deuce-deuce/"/></url>
+  <url><loc>https://platanogames.com/chuchazo/</loc><xhtml:link rel="alternate" hreflang="en" href="https://platanogames.com/chuchazo/"/><xhtml:link rel="alternate" hreflang="es" href="https://platanogames.com/es/chuchazo/"/></url>
+  <url><loc>https://platanogames.com/es/chuchazo/</loc><xhtml:link rel="alternate" hreflang="en" href="https://platanogames.com/chuchazo/"/><xhtml:link rel="alternate" hreflang="es" href="https://platanogames.com/es/chuchazo/"/></url>
+  <url><loc>https://platanogames.com/kyklos/</loc><xhtml:link rel="alternate" hreflang="en" href="https://platanogames.com/kyklos/"/><xhtml:link rel="alternate" hreflang="es" href="https://platanogames.com/es/kyklos/"/></url>
+  <url><loc>https://platanogames.com/es/kyklos/</loc><xhtml:link rel="alternate" hreflang="en" href="https://platanogames.com/kyklos/"/><xhtml:link rel="alternate" hreflang="es" href="https://platanogames.com/es/kyklos/"/></url>
+  <url><loc>https://platanogames.com/support.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://platanogames.com/support.html"/><xhtml:link rel="alternate" hreflang="es" href="https://platanogames.com/es/support.html"/></url>
+  <url><loc>https://platanogames.com/es/support.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://platanogames.com/support.html"/><xhtml:link rel="alternate" hreflang="es" href="https://platanogames.com/es/support.html"/></url>
   <url><loc>https://platanogames.com/privacy.html</loc></url>
 </urlset>

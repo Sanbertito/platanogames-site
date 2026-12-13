@@ -35,8 +35,9 @@
   var TO = 'support@platanogames.com';
   var ENDPOINT = 'https://formspree.io/f/mkjbrnzb';
   var sendBtn = form.querySelector('button[type=submit]');
+  var done = document.getElementById('formDone');   // must come before doneH/doneP, which look inside it
   var doneH = done.querySelector('.fdone-h'), doneP = done.querySelector('.fdone-h + p');
-  var done = document.getElementById('formDone');
+  var ES = document.documentElement.lang === 'es';
   var last = '';
   function val(n) { var el = form.elements[n]; return el ? (el.value || '').trim() : ''; }
   function setErr(id, field, msg) {
@@ -49,14 +50,14 @@
   msg.addEventListener('input', function () { setErr('e-msg', msg, ''); });
   // a helpful guess at the phone, only as a placeholder: nothing is sent anywhere until they press Send
   var ua = navigator.userAgent, dev = form.elements.device;
-  if (/iPhone/.test(ua)) { var m = ua.match(/OS (\d+)[_.](\d+)/); dev.placeholder = 'iPhone' + (m ? ', iOS ' + m[1] + '.' + m[2] : '') + ' (which model?)'; }
-  else if (/Android/.test(ua)) { var a = ua.match(/Android ([\d.]+)/); dev.placeholder = 'Android' + (a ? ' ' + a[1] : '') + ' (which phone?)'; }
+  if (/iPhone/.test(ua)) { var m = ua.match(/OS (\d+)[_.](\d+)/); dev.placeholder = 'iPhone' + (m ? ', iOS ' + m[1] + '.' + m[2] : '') + (ES ? ' (¿cuál modelo?)' : ' (which model?)'); }
+  else if (/Android/.test(ua)) { var a = ua.match(/Android ([\d.]+)/); dev.placeholder = 'Android' + (a ? ' ' + a[1] : '') + (ES ? ' (¿cuál teléfono?)' : ' (which phone?)'); }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var ok = true, first = null;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))) { setErr('e-email', email, val('email') ? 'That email doesn’t look right.' : 'Add your email so I can write back.'); ok = false; first = first || email; }
-    if (val('message').length < 10) { setErr('e-msg', msg, 'Tell me a little more: a sentence or two is perfect.'); ok = false; first = first || msg; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))) { setErr('e-email', email, val('email') ? (ES ? 'Ese email no se ve bien.' : 'That email doesn’t look right.') : (ES ? 'Pon tu email pa’ poder contestarte.' : 'Add your email so I can write back.')); ok = false; first = first || email; }
+    if (val('message').length < 10) { setErr('e-msg', msg, ES ? 'Cuéntame un poquito más: una o dos oraciones es perfecto.' : 'Tell me a little more: a sentence or two is perfect.'); ok = false; first = first || msg; }
     if (!ok) { first.focus(); return; }
     var game = (form.querySelector('input[name=game]:checked') || {}).value || '';
     var topic = (form.querySelector('input[name=topic]:checked') || {}).value || '';
@@ -64,37 +65,37 @@
       val('message'), '', '—',
       'Game: ' + game, 'Topic: ' + topic,
       'Name: ' + (val('name') || '—'), 'Reply to: ' + val('email'),
-      'Phone: ' + (val('device') || '—'), 'App version: ' + (val('version') || '—')
+      'Phone: ' + (val('device') || '—'), 'App version: ' + (val('version') || '—'), 'Language: ' + (ES ? 'Español' : 'English')
     ];
     last = lines.join('\n');
     var subject = '[' + game + '] ' + topic + ': ' + val('message').replace(/\s+/g, ' ').slice(0, 50);
     function openMail() {
       window.location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(last);
-      doneH.textContent = '¡Gracias! Your mail app should be open now.';
+      doneH.textContent = ES ? '¡Gracias! Tu app de correo ya debería estar abierta.' : '¡Gracias! Your mail app should be open now.';
       done.hidden = false; done.focus();
     }
     if (!window.fetch) { openMail(); return; }
-    sendBtn.disabled = true; sendBtn.textContent = 'Sending…';
+    sendBtn.disabled = true; sendBtn.textContent = ES ? 'Enviando…' : 'Sending…';
     fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify({
         _subject: subject, email: val('email'), name: val('name'), game: game, topic: topic,
-        phone: val('device'), app_version: val('version'), message: val('message')
+        phone: val('device'), app_version: val('version'), message: val('message'), language: ES ? 'Español' : 'English', _gotcha: val('_gotcha')
       })
     }).then(function (r) {
       if (!r.ok) throw new Error('send failed');
       form.reset();
-      doneH.textContent = '¡Gracias! Your message is on its way to me.';
+      doneH.textContent = ES ? '¡Gracias! Tu mensaje ya va de camino.' : '¡Gracias! Your message is on its way to me.';
       if (doneP) doneP.hidden = true;
       done.hidden = false; done.focus();
     }).catch(openMail).then(function () {
-      sendBtn.disabled = false; sendBtn.textContent = 'Send it';
+      sendBtn.disabled = false; sendBtn.textContent = ES ? 'Enviar' : 'Send it';
     });
   });
   document.getElementById('copyMsg').addEventListener('click', function () {
     var b = this;
-    if (navigator.clipboard) navigator.clipboard.writeText(last).then(function () { b.textContent = 'Copied'; });
+    if (navigator.clipboard) navigator.clipboard.writeText(last).then(function () { b.textContent = ES ? 'Copiado' : 'Copied'; });
   });
 })();
 
