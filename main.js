@@ -75,7 +75,7 @@
 })();
 
 /* Deuce Deuce: the splash cards start in one pile and fan out as the spread scrolls into view.
-   Chuchazo: face-down tiles wash around the table, a little on their own and faster as you scroll. */
+   Chuchazo: face-down tiles shuffle around the table as you scroll, and only then. */
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var spreads = [].slice.call(document.querySelectorAll('[data-spread]'));
@@ -102,15 +102,16 @@
     piles.forEach(function (p) { io.observe(p.el); });
   } else piles.forEach(function (p) { p.visible = true; });
 
-  var phase = 0, lastY = window.scrollY, lastT = performance.now(), boost = 0;
-  function frame(now) {
-    var dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
-    var y = window.scrollY, dy = Math.abs(y - lastY); lastY = y;
-    boost = Math.min(6, boost * 0.9 + dy * 0.02);            // scrolling stirs the pile; it settles back to a slow wash
-    phase += dt * (0.35 + boost);
+  // the tiles only move while you scroll: their shuffle is tied to the scroll position, eased so they glide to a stop
+  var K = 0.006, phase = window.scrollY * K;
+  function frame() {
     updateSpreads();
+    var target = window.scrollY * K;
+    phase += (target - phase) * 0.12;
+    if (Math.abs(target - phase) < 0.0005) phase = target;
     piles.forEach(function (p) {
-      if (!p.visible) return;
+      if (!p.visible || p.drawn === phase) return;
+      p.drawn = phase;
       p.tiles.forEach(function (t) {
         var a = t.p + phase * t.w, R = t.R * (0.82 + 0.18 * Math.sin(phase * 0.7 + t.p * 3));
         var x = 50 + R * 40 * Math.cos(a), yy = 50 + R * 33 * Math.sin(a);

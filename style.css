@@ -252,10 +252,12 @@ a.stage:hover { transform: translateY(-8px) scale(1.012); }
 }
 .shuffle { position: relative; width: 100%; height: 100%; container-type: inline-size; }
 .shuffle .tile {
-  position: absolute; width: 9cqw; height: 18cqw; border-radius: 1.4cqw; will-change: transform;
-  background: linear-gradient(150deg, #fbf6ea 0%, #ece4d2 55%, #d9cfb9 100%);
-  box-shadow: inset 0 0 0 .25cqw rgba(255, 255, 255, .55), inset 0 -.5cqw 0 rgba(120, 100, 70, .25), 0 .9cqw 1.8cqw rgba(0, 0, 0, .6);
+  position: absolute; width: 9cqw; height: 18cqw; border-radius: 1.3cqw; will-change: transform;
+  /* porcelain: warm cream, a soft sheen across the face, a touch of shade at the edges */
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .55) 44%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(120% 90% at 30% 20%, #fffaf0 0%, #f3ead8 55%, #e4d8bf 100%);
+  box-shadow: inset 0 .2cqw .3cqw rgba(255, 255, 255, .8), inset 0 -.45cqw .6cqw rgba(150, 125, 85, .28), 0 .9cqw 1.8cqw rgba(0, 0, 0, .6);
 }
-.shuffle .tile::after { content: ""; position: absolute; inset: 12% 18%; border-radius: 1cqw; border: .25cqw solid rgba(120, 100, 70, .18); }
 .shuffle .tile.v { width: 7.5cqw; height: 15cqw; }
 .shuffle .tile:not(.v) { width: 15cqw; height: 7.5cqw; }
