@@ -205,3 +205,39 @@ a.stage:hover { transform: translateY(-8px) scale(1.012); }
   .js .reveal { opacity: 1; transform: none; }
   a.stage:hover, .other:hover, .btn:hover { transform: none; }
 }
+
+/* ---------- support form ---------- */
+.sform { background: var(--tile); border-radius: 28px; padding: clamp(1.4rem, 5vw, 2.6rem); display: grid; gap: 1.5rem; }
+.sform fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.sform legend, .field > label { display: block; font-weight: 600; font-size: .98rem; color: var(--text); margin-bottom: .65rem; padding: 0; letter-spacing: -.01em; }
+.field > label i { font-style: normal; font-weight: 400; color: var(--soft); margin-left: .35rem; font-size: .88rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .55rem; }
+.chips legend { width: 100%; }
+.chips label { position: relative; cursor: pointer; }
+.chips input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chips span { display: inline-flex; align-items: center; min-height: 44px; padding: .6rem 1.05rem; border-radius: 999px; background: #1a1d1b; border: 1px solid #2b302d; color: #d6d9d5; font-size: .98rem; font-weight: 500; transition: background-color .2s, border-color .2s, color .2s, transform .2s var(--ease); }
+.chips label:hover span { border-color: #3d4541; color: #fff; }
+.chips input:checked + span { background: rgba(63, 181, 105, .16); border-color: var(--green); color: #fff; }
+.chips input:focus-visible + span { outline: 3px solid var(--green-hi); outline-offset: 3px; }
+.chips input:active + span { transform: scale(.97); }
+.frow { display: grid; gap: 1.5rem; }
+@media (min-width: 640px) { .frow { grid-template-columns: 1fr 1fr; gap: 1rem; } }
+.field input, .field textarea {
+  width: 100%; font: 400 1rem/1.4 var(--font); font-size: max(16px, 1rem); color: var(--text);
+  background: #070807; border: 1px solid #2b302d; border-radius: 14px; padding: .9rem 1rem; transition: border-color .2s, box-shadow .2s;
+}
+.field textarea { resize: vertical; min-height: 150px; line-height: 1.5; }
+.field input::placeholder, .field textarea::placeholder { color: #5c615d; }
+.field input:hover, .field textarea:hover { border-color: #3d4541; }
+.field input:focus, .field textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 4px rgba(63, 181, 105, .18); }
+.field.bad input, .field.bad textarea { border-color: #e5484d; box-shadow: 0 0 0 4px rgba(229, 72, 77, .15); }
+.sform .ferr { color: #ff8589; font-size: .9rem; margin: .5rem 0 0; min-height: 0; }
+.sform .ferr:empty { display: none; }
+.fsend { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; }
+.fsend .btn { min-width: 160px; }
+.fnote { color: var(--soft); font-size: .92rem; margin: 0; flex: 1 1 16rem; }
+.fdone { border-radius: 18px; background: rgba(63, 181, 105, .1); border: 1px solid rgba(63, 181, 105, .35); padding: 1.1rem 1.2rem; }
+.fdone p { margin: 0; color: var(--muted); }
+.fdone .fdone-h { color: #fff; font-weight: 700; margin-bottom: .35rem; }
+.linkbtn { background: none; border: 0; padding: 0; font: inherit; color: var(--green-hi); text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+.alt-mail { text-align: center; color: var(--soft); margin-top: 1.4rem; }

@@ -44,16 +44,40 @@
       <h1>Support</h1>
       <p>Something broke, something’s confusing, or you’ve got an idea? Escríbeme. You’ll hear back from the person who made the game.</p>
     </div>
-    <div class="contact reveal">
-      <p class="caps" style="margin:0;color:var(--soft)">Email</p>
-      <a class="mail" href="mailto:support@platanogames.com">support@platanogames.com</a>
-      <ul>
-        <li>Which game you were playing</li>
-        <li>Your phone model and software version</li>
-        <li>What happened, and a screenshot if you can</li>
-      </ul>
-      <a class="btn btn-primary" href="mailto:support@platanogames.com?subject=Platano%20Games%20support">Email support</a>
-    </div>
+    <form class="sform reveal" id="supportForm" novalidate>
+      <fieldset class="chips">
+        <legend>Which game?</legend>
+        <label><input type="radio" name="game" value="Deuce Deuce" checked><span>Deuce Deuce</span></label>
+        <label><input type="radio" name="game" value="Chuchazo"><span>Chuchazo</span></label>
+        <label><input type="radio" name="game" value="Project Kyklos"><span>Project Kyklos</span></label>
+        <label><input type="radio" name="game" value="Something else"><span>Something else</span></label>
+      </fieldset>
+      <fieldset class="chips">
+        <legend>What’s up?</legend>
+        <label><input type="radio" name="topic" value="Bug" checked><span>Something broke</span></label>
+        <label><input type="radio" name="topic" value="Question"><span>A question</span></label>
+        <label><input type="radio" name="topic" value="Idea"><span>An idea or house rule</span></label>
+        <label><input type="radio" name="topic" value="Purchase"><span>A purchase</span></label>
+      </fieldset>
+      <div class="frow">
+        <div class="field"><label for="f-name">Your name <i>optional</i></label><input id="f-name" name="name" type="text" autocomplete="name" placeholder="Wepa Martínez"></div>
+        <div class="field"><label for="f-email">Your email</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required aria-describedby="e-email"><p class="ferr" id="e-email" aria-live="polite"></p></div>
+      </div>
+      <div class="frow">
+        <div class="field"><label for="f-device">Phone <i>optional</i></label><input id="f-device" name="device" type="text" placeholder="iPhone 17 Pro, iOS 26.2"></div>
+        <div class="field"><label for="f-version">App version <i>optional</i></label><input id="f-version" name="version" type="text" placeholder="Settings › About"></div>
+      </div>
+      <div class="field"><label for="f-msg">Tell me what happened</label><textarea id="f-msg" name="message" rows="6" required placeholder="What you were doing, what you expected, and what the game did instead." aria-describedby="e-msg"></textarea><p class="ferr" id="e-msg" aria-live="polite"></p></div>
+      <div class="fsend">
+        <button class="btn btn-primary" type="submit">Send it</button>
+        <p class="fnote">Opens your mail app with everything filled in. Add a screenshot there if you have one, then hit send.</p>
+      </div>
+      <div class="fdone" id="formDone" tabindex="-1" hidden>
+        <p class="fdone-h">¡Gracias! Your mail app should be open now.</p>
+        <p>Hit send there and it comes straight to me. Nothing opened? <button type="button" class="linkbtn" id="copyMsg">Copy your message</button> and email it to <a href="mailto:support@platanogames.com">support@platanogames.com</a>.</p>
+      </div>
+    </form>
+    <p class="alt-mail">Rather write your own email? <a href="mailto:support@platanogames.com">support@platanogames.com</a></p>
     <h2>Questions, answered.</h2>
     <div class="faq"><details><summary>When can I play?</summary><div><p>Deuce Deuce is first, on iPhone and Android. Chuchazo is next, then Project Kyklos. The store buttons on each game’s page light up the day it’s out.</p></div></details><details><summary>I found a bug. What should I send?</summary><div><p>Tell me which game, your phone model and software version, what you were doing and what happened. A screenshot or screen recording helps a lot.</p></div></details><details><summary>Where’s the help for Deuce Deuce?</summary><div><p>Rules, saved progress, purchases and online play are covered on the <a href="https://playdeucedeuce.github.io/support.html">Deuce Deuce support page</a>.</p></div></details><details><summary>Can I play in Spanish?</summary><div><p>Sí. Deuce Deuce plays in English and Spanish, with Puerto Rican flavor. Each game’s page will list its languages when it’s out.</p></div></details><details><summary>Does Deuce Deuce support a cause?</summary><div><p>Yes. 5% of Deuce Deuce’s proceeds go to <a href="https://staystokedd.org" rel="noopener">Stay Stokedd</a>, a veteran-founded nonprofit that gets veterans skydiving, skiing and snowboarding.</p></div></details><details><summary>Can I send a game idea or a house rule?</summary><div><p>Dale. Some of the best rules started as somebody at the table saying “wait, where I’m from we play it like this.” Send it over.</p></div></details><details><summary>Who answers these emails?</summary><div><p>Me, the person who made the game. It’s a one-person studio, so give me a little time, but every email gets read.</p></div></details></div>
   </div>
