@@ -97,7 +97,7 @@
        2. they shrink and are dealt into two hands of seven;
        3. a hand is played out, one tile per bit of scroll: the double six down the middle, then off both ends.
      Scrolling back up runs it backwards. The table is 100 units wide and 70 deep. */
-  var TW = 15, TH = 7.5, BIG = 1.2, HAND = 0.72, LINE = 0.85;
+  var TW = 15, TH = 7.5, BIG = 0.95, HAND = 0.6, LINE = 0.72;
   function corners(t) {
     var c = Math.cos(t.a), s = Math.sin(t.a), hx = t.hw * t.sc, hy = t.hh * t.sc;
     return [[t.x + c * hx - s * hy, t.y + s * hx + c * hy], [t.x - c * hx - s * hy, t.y - s * hx + c * hy],
@@ -130,8 +130,9 @@
     A.w -= ra * j * I; B.w += rb * j * I;
   }
   // the hand that gets played: tile index -> its place in the line, in the order it's played, and whose hand it's in
-  var PLAY = [{ i: 0, x: 50, a: Math.PI / 2, who: 1 }, { i: 1, x: 50 + 3.2 + 6.375, a: 0, who: 0 }, { i: 2, x: 50 - 3.2 - 6.375, a: 0, who: 1 },
-              { i: 3, x: 50 + 3.2 + 12.75 + 6.375, a: 0, who: 0 }, { i: 4, x: 50 - 3.2 - 12.75 - 6.375, a: 0, who: 1 }];
+  var DH = TH * LINE / 2, LL = TW * LINE;                 // half the double's width, and a tile's length, in the line
+  var PLAY = [{ i: 0, x: 50, a: Math.PI / 2, who: 1 }, { i: 1, x: 50 + DH + LL / 2, a: 0, who: 0 }, { i: 2, x: 50 - DH - LL / 2, a: 0, who: 1 },
+              { i: 3, x: 50 + DH + LL * 1.5, a: 0, who: 0 }, { i: 4, x: 50 - DH - LL * 1.5, a: 0, who: 1 }];
   var piles = shuffles.map(function (el) {
     var tiles = [].slice.call(el.children).filter(function (t) { return t.classList.contains('tile'); }).map(function (t) {
       var v = t.classList.contains('v'), a0 = (+t.dataset.t) * Math.PI / 180;
@@ -144,7 +145,7 @@
     tiles.forEach(function (t, i) { if (i >= PLAY.length) { order.push({ t: t, who: w }); w = 1 - w; } });
     order.forEach(function (o) { seats[o.who].push(o.t); });
     seats.forEach(function (row, who) {
-      row.forEach(function (t, k) { t.home = { x: 50 + (k - (row.length - 1) / 2) * 7.6, y: who ? 61 : 9, a: Math.PI / 2, sc: HAND }; });
+      row.forEach(function (t, k) { t.home = { x: 50 + (k - (row.length - 1) / 2) * 6.4, y: who ? 61 : 9, a: Math.PI / 2, sc: HAND }; });
     });
     var pile = { el: el, visible: false, tiles: tiles, phase: 0, played: 0 };
     for (var it = 0; it < 150; it++) step(pile, 0, true);    // settle the starting layout so nothing overlaps

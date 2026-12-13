@@ -253,12 +253,9 @@ a.stage:hover { transform: translateY(-8px) scale(1.012); }
 }
 .shuffle { position: relative; width: 100%; height: 100%; container-type: inline-size; }
 .shuffle .tile {
-  position: absolute; width: 9cqw; height: 18cqw; border-radius: 1.3cqw; will-change: transform;
-  /* porcelain: warm cream, a soft sheen across the face, a touch of shade at the edges */
-  background:
-    linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .55) 44%, rgba(255, 255, 255, 0) 58%),
-    radial-gradient(120% 90% at 30% 20%, #fffaf0 0%, #f3ead8 55%, #e4d8bf 100%);
-  box-shadow: inset 0 .2cqw .3cqw rgba(255, 255, 255, .8), inset 0 -.45cqw .6cqw rgba(150, 125, 85, .28), 0 .9cqw 1.8cqw rgba(0, 0, 0, .6);
+  position: absolute; width: 9cqw; height: 18cqw; border-radius: 1.1cqw; will-change: transform;
+  background: #fbfaf6 center / 100% 100% no-repeat;    /* the back: the country's name over its flag, drawn by the game's own code */
+  box-shadow: inset 0 .15cqw .2cqw rgba(255, 255, 255, .7), inset 0 -.35cqw .45cqw rgba(110, 95, 70, .28), 0 .8cqw 1.6cqw rgba(0, 0, 0, .6);
 }
 .shuffle .tile.v { width: 7.5cqw; height: 15cqw; }
 .shuffle .tile:not(.v) { width: 15cqw; height: 7.5cqw; }
@@ -327,7 +324,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-event
 .ringturn img { width: 100%; height: 100%; object-fit: contain; }
 
 /* ---------- Chuchazo: the hand played out (pips are drawn with gradients, no images) ---------- */
-.tile .face { position: absolute; inset: 0; display: flex; border-radius: inherit; opacity: 0; transition: opacity .35s ease; background: inherit; }
+.tile .face { position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity .35s ease; background: center / 100% 100% no-repeat; box-shadow: inherit; }
 .tile .face i { flex: 1; display: block; }
 .tile .face i + i { box-shadow: inset .28cqw 0 0 -.0cqw rgba(120, 100, 70, .35); }
 .tile.up .face { opacity: 1; }
@@ -336,9 +333,3 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-event
 @keyframes shock { from { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: scale(1.6); } }
 .shuffle .chu { position: absolute; left: 50%; top: 12%; transform: translate(-50%, 0) scale(.6) rotate(-6deg); font-weight: 900; font-size: 7.5cqw; letter-spacing: -.03em; color: #ffd27a; text-shadow: 0 .4cqw 0 #8a4b12, 0 0 3cqw rgba(255, 180, 70, .6); opacity: 0; pointer-events: none; z-index: 2000; transition: opacity .25s ease, transform .5s cubic-bezier(.2, 1.6, .4, 1); }
 .shuffle.slammed .chu { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(-6deg); }
-.face .p1 { background: radial-gradient(circle at 50% 50%, #161616 0 .62cqw, transparent .68cqw); }
-.face .p2 { background: radial-gradient(circle at 27% 27%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 73% 73%, #161616 0 .62cqw, transparent .68cqw); }
-.face .p3 { background: radial-gradient(circle at 27% 27%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 50% 50%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 73% 73%, #161616 0 .62cqw, transparent .68cqw); }
-.face .p4 { background: radial-gradient(circle at 27% 27%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 73% 27%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 27% 73%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 73% 73%, #161616 0 .62cqw, transparent .68cqw); }
-.face .p5 { background: radial-gradient(circle at 27% 27%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 73% 27%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 50% 50%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 27% 73%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 73% 73%, #161616 0 .62cqw, transparent .68cqw); }
-.face .p6 { background: radial-gradient(circle at 27% 24%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 73% 24%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 27% 50%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 73% 50%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 27% 76%, #161616 0 .62cqw, transparent .68cqw), radial-gradient(circle at 73% 76%, #161616 0 .62cqw, transparent .68cqw); }
