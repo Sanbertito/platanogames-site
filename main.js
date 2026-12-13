@@ -270,3 +270,25 @@
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   window.addEventListener('resize', update); update();
 })();
+
+/* Project Kyklos: sixteen renders of the ring, each a step further round; scrolling steps through them so the
+   Greek key travels around the gold. Frames load only once the ring is close to the screen. */
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  [].slice.call(document.querySelectorAll('[data-ring]')).forEach(function (box) {
+    var img = box.querySelector('img'), n = +box.dataset.n, frames = null, on = false, last = -1;
+    function load() {
+      if (frames) return; frames = [];
+      for (var i = 0; i < n; i++) { var im = new Image(); im.decoding = 'async'; im.src = '/art/kyklos/k' + i + '.webp'; frames.push(im); }
+    }
+    function turn() {
+      if (!on || !frames) return;
+      var i = Math.floor(window.scrollY / 14) % n;
+      if (i !== last && frames[i].complete) { img.src = frames[i].src; last = i; }
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { es.forEach(function (e) { on = e.isIntersecting; if (on) { load(); turn(); } }); }, { rootMargin: '300px 0px' }).observe(box);
+    } else { on = true; load(); }
+    window.addEventListener('scroll', function () { requestAnimationFrame(turn); }, { passive: true });
+  });
+})();

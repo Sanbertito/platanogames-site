@@ -321,3 +321,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-event
 .js .story-lines .sl { position: absolute; left: 50%; top: 0; width: 100vw; transform: translate(-50%, 24px); opacity: 0; transition: opacity .5s var(--ease), transform .6s var(--ease); }
 .js .story-lines .sl.on { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { .js .story { height: auto; } .js .story-pin { position: static; height: auto; padding: 3rem 0; } .js .story-lines .sl { position: static; opacity: 1; transform: none; width: auto; } }
+
+/* ---------- Project Kyklos: the ring turns as you scroll ---------- */
+.ringturn { width: 100%; height: 100%; display: grid; place-items: center; }
+.ringturn img { width: 100%; height: 100%; object-fit: contain; }
