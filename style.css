@@ -90,6 +90,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .cause b { color: var(--gold); font-weight: 800; }
 a.cause:hover { color: #fff; border-color: var(--gold); }
 .cause-band { margin: 0 auto; max-width: 980px; background: linear-gradient(160deg, #1a150b 0%, #0d0e0d 60%); border-radius: 28px; padding: clamp(2.2rem, 6vw, 3.6rem); text-align: center; }
+.cause-band .cause-art { width: min(100%, 560px); margin: -1rem auto .4rem; }
 .cause-band .big { font-size: clamp(3.4rem, 14vw, 7rem); font-weight: 800; letter-spacing: -.05em; line-height: 1; margin-bottom: .6rem; }
 .cause-band h2 { font-size: clamp(1.7rem, 5vw, 2.8rem); margin-bottom: 1rem; }
 .cause-band p { color: var(--muted); font-size: clamp(1.05rem, 2.4vw, 1.25rem); max-width: 36rem; margin: 0 auto 1.6rem; }
