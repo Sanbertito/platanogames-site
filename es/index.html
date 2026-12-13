@@ -30,6 +30,15 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css?v=38b00c00">
+<style>
+.cause-band .sslogo{display:block;width:clamp(120px,24vw,170px);height:auto;margin:0 auto 1.2rem}
+.pledges{list-style:none;padding:0;margin:0 auto 1.8rem;max-width:44rem;display:grid;gap:1rem}
+@media (min-width:640px){.pledges{grid-template-columns:1fr 1fr}}
+.pledges li{padding:1.3rem 1.2rem;border-radius:18px;background:rgba(226,179,90,.08);border:1px solid rgba(226,179,90,.28);text-align:center}
+.pledges .num{display:block;font-size:clamp(2.6rem,8vw,3.6rem);font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--gold);margin-bottom:.5rem}
+.pledges .soon{display:block;margin-bottom:.4rem;color:#f1dcae;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+.pledges span.t{color:var(--muted);font-size:.98rem}
+</style>
 <script>document.documentElement.classList.add('js')</script>
 <script src="/main.js?v=38b00c00" defer></script>
 </head>
@@ -58,8 +67,8 @@
   <section class="statement" id="games" aria-labelledby="games-title">
     <div class="wrap">
       <span class="caps kicker reveal">La mesa</span>
-      <h2 id="games-title" class="reveal">Cuatro juegos. <span class="grad">Una mesa.</span></h2>
-      <p class="reveal">Dos están casi listos pa’ repartir. Dos todavía están bajo la manga.</p>
+      <h2 id="games-title" class="reveal">Tres juegos. <span class="grad">Una mesa.</span></h2>
+      <p class="reveal">Dos están casi listos pa’ repartir. Uno todavía está bajo la manga.</p>
     </div>
   </section>
 
@@ -70,7 +79,7 @@
         <h2 id="deuce-deuce-title" class="reveal">Deuce Deuce</h2>
         <p class="hook reveal">Spades pa’ dos. Jokers y deuces arriba. Puyas incluidas.</p>
         <div class="row reveal"><a class="link" href="/es/deuce-deuce/">Conoce más<span class="sr-only"> sobre Deuce Deuce</span></a><span class="status">iPhone y Android</span></div>
-        <div class="reveal"><a class="cause" href="#cause-title"><b>5%</b> de las ganancias de Deuce Deuce va a Stay Stokedd</a></div>
+        <div class="reveal"><a class="cause" href="#cause-title">Apoya a Stay Stokedd</a></div>
         <div class="stagewrap reveal"><a class="stage live" href="/es/deuce-deuce/" tabindex="-1" aria-hidden="true"><div class="ddspread" data-spread role="img" aria-label="Las cuatro cartas de la pantalla de inicio de Deuce Deuce: Big Joker, el dos de diamantes, el dos de picas y Lil Joker, en pixel art."><img src="/img/games/dd-big.webp" width="336" height="480" alt="" style="--dx:-23.3;--dy:10.7;--r:-48;--r0:-5;width:18.7cqw" decoding="async"><img src="/img/games/dd-lil.webp" width="336" height="480" alt="" style="--dx:23.3;--dy:10.4;--r:48;--r0:5;width:18.7cqw" decoding="async"><img src="/img/games/dd-2d.webp" width="402" height="576" alt="" style="--dx:-8;--dy:0;--r:-13;--r0:-2;width:22.3cqw" decoding="async"><img src="/img/games/dd-2s.webp" width="402" height="576" alt="" style="--dx:8;--dy:0;--r:13;--r0:2;width:22.3cqw" decoding="async"></div></a></div>
       </div>
     </section>
@@ -94,23 +103,15 @@
         <div class="stagewrap reveal"><a class="stage live" href="/es/kyklos/" tabindex="-1" aria-hidden="true"><div class="ringturn" data-ring data-n="16"><img src="/art/kyklos/k0.webp" width="840" height="588" alt="Un anillo de oro grabado con una greca griega, que brilla por dentro, con chispas que suben." decoding="async"></div></a></div>
       </div>
     </section>
-    <section class="panel stokedd" aria-labelledby="stokedd-title" style="--glow:rgba(90,170,230,.18);padding-bottom:clamp(4.5rem,11vw,7.5rem)">
-      <div class="wrap">
-        <picture><source srcset="/img/games/stay-stokedd-icon.webp" type="image/webp"><img class="app-icon reveal" src="/img/games/stay-stokedd-icon.png" width="720" height="720" alt="Logo de Stay Stokedd" style="border-radius:50%;box-shadow:none"></picture><span class="caps kicker reveal">Muy pronto</span>
-        <h2 id="stokedd-title" class="reveal">Pa’ Stay Stokedd</h2>
-        <p class="hook reveal">Un juego nuevo, hecho pa’ Stay Stokedd.<br>El 100% de sus ganancias va a Stay Stokedd.</p>
-        <div class="row reveal"><a class="link" href="https://staystokedd.org" rel="noopener">Conoce Stay Stokedd</a></div>
-      </div>
-    </section>
   </div>
 
   <section class="wrap cause-sec" aria-labelledby="cause-title">
-    <div class="cause-band reveal">
-      <picture><source srcset="/art/deuce-staystokedd.webp" type="image/webp"><img class="cause-art" src="/art/deuce-staystokedd.png" width="1400" height="980" alt="La baraja Stay Stokedd en Deuce Deuce: un Big Joker en paracaídas, un Lil Joker en snowboard y unos deuces de hielo" loading="lazy"></picture>
-      <span class="caps kicker" style="color:var(--gold)">Por qué el 5%</span>
-      <div class="big gold">5%</div>
+    <div class="cause-band reveal" id="stay-stokedd">
+      <picture><source srcset="/img/games/stay-stokedd-icon.webp" type="image/webp"><img class="sslogo" src="/img/games/stay-stokedd-icon.png" width="720" height="720" alt="Logo de Stay Stokedd" loading="lazy"></picture>
+      <span class="caps kicker" style="color:var(--gold)">Stay Stokedd</span>
       <h2 id="cause-title">Juega por una causa.</h2>
-      <p>El 5% de las ganancias de Deuce Deuce va a Stay Stokedd, una organización sin fines de lucro <span class="nw">501(c)(3)</span> fundada por veteranos que lleva a veteranos a tirarse en paracaídas y hacer snowboard, pa’ sanar, tener propósito y estar en comunidad. La baraja Stay Stokedd del juego, con un Big Joker en paracaídas y un Lil Joker en snowboard, es nuestra forma de dar las gracias.</p>
+      <p>El fundador de Platano Games se inventó Deuce Deuce estando desplegado en Afganistán, y hoy forma parte de la junta de Stay Stokedd como Chief Development Officer. Stay Stokedd es una organización sin fines de lucro <span class="nw">501(c)(3)</span> fundada por veteranos que lleva a veteranos a tirarse en paracaídas y hacer snowboard, pa’ sanar, tener propósito y estar en comunidad.</p>
+      <ul class="pledges"><li class="reveal"><span class="num">5%</span><span class="t">de las ganancias de Deuce Deuce va a Stay Stokedd. La baraja Stay Stokedd del juego, con un Big Joker en paracaídas y un Lil Joker en snowboard, es nuestra forma de dar las gracias.</span></li><li class="reveal"><span class="soon">Muy pronto</span><span class="num">100%</span><span class="t">de las ganancias de un juego nuevo, hecho pa’ Stay Stokedd, va a Stay Stokedd.</span></li></ul>
       <ul class="cause-pts"><li class="reveal"><b>Al aire libre</b><span>Paracaidismo y snowboard, hombro con hombro con otros veteranos.</span></li><li class="reveal"><b>Sanar y tener propósito</b><span>Ese tipo de adrenalina que ayuda a los veteranos a sanar y a encontrar su propósito otra vez.</span></li><li class="reveal"><b>Un equipo que te respalda</b><span>La comunidad primero: nadie salta solo.</span></li></ul>
       <div class="row" style="justify-content:center"><a class="btn btn-primary" href="https://staystokedd.org" rel="noopener">Visita staystokedd.org</a><a class="link" href="/es/deuce-deuce/">Conoce Deuce Deuce</a></div>
     </div>
