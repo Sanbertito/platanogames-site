@@ -214,7 +214,7 @@
       t.vx = t.vy = t.w = 0;
       if (phase) {                                          // remember where each tile lay when the deal began
         t.from = { x: t.x, y: t.y, a: t.a, sc: t.sc };
-        t.homeA = near2(t.a, t.home.a, Math.PI);
+        t.homeA = near2(t.a, t.home.a, 2 * Math.PI);   // a full turn, not a half: every back in a hand reads upright
         t.slot = t.home; t.flip = 0;
       } else { t.slot = null; t.flip = 0; t.face.style.opacity = 0; }
     });
